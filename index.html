@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alotaibi Search</title>
+<style>
+  body { font-family: Arial; background: #f2f2f2; display: flex; justify-content:center; align-items:center; flex-direction: column; margin:0; padding:20px;}
+  .container { background: #fff; padding: 30px; border-radius: 10px; width: 400px; text-align:center; box-shadow: 0 0 15px rgba(0,0,0,0.1);}
+  input[type="text"] { padding: 10px; width: 250px; border-radius:5px; border:1px solid #ccc;}
+  button { padding:10px 20px; margin-left:5px; border:none; background:#007BFF; color:#fff; border-radius:5px; cursor:pointer;}
+  button:hover{background:#0056b3;}
+  img { max-width:100%; margin-top:10px; border-radius:5px;}
+  .result { margin-top:20px; text-align:left;}
+</style>
+</head>
+<body>
+  <div class="container">
+    <h1>Alotaibi Search</h1>
+    <input type="text" id="searchInput" placeholder="Search Anything">
+    <button onclick="search()">Search</button>
+    <div class="result" id="result"></div>
+  </div>
+
+<script>
+async function search() {
+  const query = document.getElementById("searchInput").value.trim();
+  const resultDiv = document.getElementById("result");
+  resultDiv.innerHTML = "";
+
+  if(!query) {
+    resultDiv.innerHTML = "<p>Please enter something.</p>";
+    return;
+  }
+
+  // Wikipedia API for description
+  const wikiUrl = `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(query)}`;
+  
+  try {
+    const wikiRes = await fetch(wikiUrl);
+    const wikiData = await wikiRes.json();
+    const desc = wikiData.extract || "No description found.";
+
+    // Unsplash image search (random image for free use)
+    const imgUrl = `https://source.unsplash.com/400x200/?${encodeURIComponent(query)}`;
+
+    resultDiv.innerHTML = `
+      <h2>${query}</h2>
+      <p>${desc}</p>
+      <img src="${imgUrl}" alt="${query}">
+    `;
+  } catch(err) {
+    resultDiv.innerHTML = "<p>Error fetching data.</p>";
+  }
+}
+</script>
+</body>
+</html>
